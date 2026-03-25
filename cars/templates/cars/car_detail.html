@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ car.brand }} {{ car.name }} — Fahad Auto{% endblock %}
+{% block extra_css %}
+<style>
+  .detail-wrap { padding: 9rem 5% 5rem; }
+  .breadcrumb { font-size:0.72rem; color:var(--muted); margin-bottom:2rem; }
+  .breadcrumb a { color:var(--gold); text-decoration:none; }
+  .detail-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:5rem; align-items:start; }
+  .car-image-main { aspect-ratio:16/10; background:var(--dark); overflow:hidden; position:relative; }
+  .car-image-main img { width:100%; height:100%; object-fit:cover; }
+  .car-image-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--dark),var(--mid)); font-size:8rem; opacity:0.2; }
+  .detail-info { position:sticky; top:100px; }
+  .detail-brand { font-size:0.7rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:0.5rem; }
+  .detail-name { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); color:var(--white); font-weight:300; line-height:1.2; margin-bottom:0.5rem; }
+  .detail-year { color:var(--silver); font-size:0.9rem; margin-bottom:1.5rem; }
+  .detail-price { font-family:'Cormorant Garamond',serif; font-size:2.8rem; color:var(--gold); font-weight:600; margin-bottom:2rem; }
+  .detail-price sub { font-size:1rem; font-family:'Outfit',sans-serif; font-weight:300; }
+  .spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; margin-bottom:2rem; background:var(--steel); }
+  .spec-item { background:var(--charcoal); padding:1rem 1.2rem; }
+  .spec-label { font-size:0.65rem; letter-spacing:0.2em; color:var(--muted); text-transform:uppercase; margin-bottom:0.3rem; }
+  .spec-val { font-size:0.9rem; color:var(--white); font-weight:500; }
+  .detail-desc { color:var(--silver); font-size:0.85rem; line-height:1.8; margin-bottom:2rem; border-top:1px solid var(--steel); padding-top:1.5rem; }
+  .detail-actions { display:flex; flex-direction:column; gap:1rem; }
+  .btn-gold { background:var(--gold); color:var(--black); padding:1rem 2rem; font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; text-decoration:none; text-align:center; transition:all 0.3s; }
+  .btn-gold:hover { background:var(--gold-light); }
+  .btn-outline { background:transparent; color:var(--white); padding:1rem 2rem; font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; text-decoration:none; text-align:center; border:1px solid var(--steel); transition:all 0.3s; }
+  .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+  .related { padding:4rem 5%; background:var(--charcoal); border-top:1px solid var(--steel); }
+  .related h3 { font-family:'Cormorant Garamond',serif; font-size:1.8rem; color:var(--white); margin-bottom:2rem; }
+  .related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.5px; }
+  .rel-card { background:var(--dark); text-decoration:none; color:inherit; display:block; transition:transform 0.3s; }
+  .rel-card:hover { transform:translateY(-3px); }
+  .rel-img { aspect-ratio:16/9; overflow:hidden; background:var(--mid); }
+  .rel-img img { width:100%; height:100%; object-fit:cover; }
+  .rel-img-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:3rem; opacity:0.2; }
+  .rel-body { padding:1.2rem; }
+  .rel-name { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--white); margin-bottom:0.5rem; }
+  .rel-price { color:var(--gold); font-size:0.9rem; }
+  @media(max-width:900px){ .detail-grid{grid-template-columns:1fr;gap:2.5rem;} .detail-info{position:static;} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="detail-wrap">
+  <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'stock' %}">Stock</a> / {{ car.brand }} {{ car.name }}</div>
+  <div class="detail-grid">
+    <div>
+      <div class="car-image-main">
+        {% if car.image %}<img src="{{ car.image.url }}" alt="{{ car }}"/>
+        {% else %}<div class="car-image-placeholder">🚗</div>{% endif %}
+      </div>
+    </div>
+    <div class="detail-info">
+      <div class="detail-brand">{{ car.brand }} • {{ car.category }}</div>
+      <h1 class="detail-name">{{ car.name }}</h1>
+      <div class="detail-year">{{ car.year }} Model</div>
+      <div class="detail-price"><sub>₹</sub> {{ car.price|floatformat:0 }}</div>
+      <div class="spec-grid">
+        <div class="spec-item"><div class="spec-label">Fuel Type</div><div class="spec-val">⛽ {{ car.fuel_type }}</div></div>
+        <div class="spec-item"><div class="spec-label">Transmission</div><div class="spec-val">⚙️ {{ car.transmission }}</div></div>
+        <div class="spec-item"><div class="spec-label">Kilometers Run</div><div class="spec-val">🛣️ {{ car.km_run }} km</div></div>
+        <div class="spec-item"><div class="spec-label">Seating</div><div class="spec-val">👥 {{ car.seats }} Seats</div></div>
+        <div class="spec-item"><div class="spec-label">Doors</div><div class="spec-val">🚪 {{ car.doors }} Doors</div></div>
+        <div class="spec-item"><div class="spec-label">Year</div><div class="spec-val">📅 {{ car.year }}</div></div>
+      </div>
+      {% if car.description %}<div class="detail-desc">{{ car.description }}</div>{% endif %}
+      <div class="detail-actions">
+        <a href="https://wa.me/7718075327?text=Hi%2C+I'm+interested+in+the+{{ car.brand|urlencode }}+{{ car.name|urlencode }}+({{ car.year }})+listed+on+your+website." class="btn-gold" target="_blank">💬 Enquire on WhatsApp</a>
+        <a href="tel:+917718075327" class="btn-outline">📞 Call Us Now</a>
+        <a href="{% url 'stock' %}" class="btn-outline">← Back to Stock</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% if related %}
+<div class="related">
+  <h3>More from {{ car.brand }}</h3>
+  <div class="related-grid">
+    {% for r in related %}
+    <a href="{% url 'car_detail' r.pk %}" class="rel-card">
+      <div class="rel-img">{% if r.image %}<img src="{{ r.image.url }}" alt="{{ r }}"/>{% else %}<div class="rel-img-placeholder">🚗</div>{% endif %}</div>
+      <div class="rel-body"><div class="rel-name">{{ r.name }} ({{ r.year }})</div><div class="rel-price">₹ {{ r.price|floatformat:0 }}</div></div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

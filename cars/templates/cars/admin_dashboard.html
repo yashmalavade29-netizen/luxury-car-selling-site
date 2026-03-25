@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Manage Cars — Fahad Auto Admin{% endblock %}
+{% block extra_css %}
+<style>
+  .admin-wrap { padding: 8rem 5% 4rem; min-height: 100vh; }
+  .admin-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:3rem; flex-wrap:wrap; gap:1rem; }
+  .admin-header h1 { font-family:'Cormorant Garamond',serif; font-size:2.5rem; color:var(--white); font-weight:300; }
+  .admin-header h1 em { font-style:italic; color:var(--gold); }
+  .btn-gold { background:var(--gold); color:var(--black); padding:0.8rem 2rem; font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; text-decoration:none; transition:all 0.3s; border:none; cursor:pointer; display:inline-block; }
+  .btn-gold:hover { background:var(--gold-light); }
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1px; margin-bottom:3rem; background:var(--steel); }
+  .stat-box { background:var(--charcoal); padding:1.5rem 2rem; }
+  .stat-box .num { font-family:'Cormorant Garamond',serif; font-size:2.5rem; color:var(--gold); font-weight:600; line-height:1; }
+  .stat-box .lbl { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-top:0.3rem; }
+  .cars-table { width:100%; border-collapse:collapse; }
+  .cars-table th { background:var(--charcoal); padding:1rem 1.2rem; text-align:left; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); border-bottom:1px solid var(--steel); white-space:nowrap; }
+  .cars-table td { padding:1rem 1.2rem; border-bottom:1px solid rgba(56,56,56,0.5); font-size:0.82rem; color:var(--light); vertical-align:middle; }
+  .cars-table tr:hover td { background:rgba(201,168,76,0.03); }
+  .car-thumb { width:70px; height:45px; object-fit:cover; }
+  .car-thumb-placeholder { width:70px; height:45px; background:var(--mid); display:flex; align-items:center; justify-content:center; font-size:1.2rem; opacity:0.4; }
+  .badge { display:inline-block; padding:0.2rem 0.7rem; font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; font-weight:600; }
+  .badge-gold { background:rgba(201,168,76,0.15); color:var(--gold); border:1px solid rgba(201,168,76,0.3); }
+  .badge-muted { background:var(--mid); color:var(--muted); border:1px solid var(--steel); }
+  .badge-sold { background:rgba(255,100,100,0.1); color:#ff6464; border:1px solid rgba(255,100,100,0.2); }
+  .action-btns { display:flex; gap:0.6rem; }
+  .btn-sm { padding:0.4rem 0.9rem; font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:600; text-decoration:none; border:none; cursor:pointer; transition:all 0.2s; }
+  .btn-edit { background:var(--mid); color:var(--light); border:1px solid var(--steel); }
+  .btn-edit:hover { border-color:var(--gold); color:var(--gold); }
+  .btn-del { background:rgba(255,100,100,0.1); color:#ff6464; border:1px solid rgba(255,100,100,0.2); }
+  .btn-del:hover { background:rgba(255,100,100,0.2); }
+  .empty-state { text-align:center; padding:5rem; color:var(--muted); }
+  .empty-state .icon { font-size:4rem; margin-bottom:1rem; }
+  @media(max-width:900px){ .cars-table { display:block; overflow-x:auto; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-wrap">
+  <div class="admin-header">
+    <div>
+      <div style="font-size:0.7rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:0.5rem;">Admin Panel</div>
+      <h1>Manage <em>Cars</em></h1>
+    </div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <a href="{% url 'home' %}" class="btn-gold" style="background:transparent;color:var(--gold);border:1px solid var(--gold);">← View Site</a>
+      <a href="{% url 'car_add' %}" class="btn-gold">+ Add New Car</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  {% with total=cars.count %}
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">{{ total }}</div><div class="lbl">Total Cars</div></div>
+    <div class="stat-box"><div class="num">{{ cars|length }}</div><div class="lbl">All Listings</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--gold);">
+      {% with available=0 %}{% for c in cars %}{% if not c.is_sold %}{% with available=available|add:1 %}{% endwith %}{% endif %}{% endfor %}{% endwith %}
+      {{ cars|length }}
+    </div><div class="lbl">In Stock</div></div>
+    <div class="stat-box"><div class="num">
+      {% for c in cars %}{% if c.is_featured %}★{% endif %}{% endfor %}
+    </div><div class="lbl">Featured</div></div>
+  </div>
+  {% endwith %}
+
+  {% if cars %}
+  <table class="cars-table">
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Brand & Model</th>
+        <th>Year</th>
+        <th>Price (₹)</th>
+        <th>KM Run</th>
+        <th>Fuel</th>
+        <th>Status</th>
+        <th>Featured</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for car in cars %}
+      <tr>
+        <td>
+          {% if car.image %}<img src="{{ car.image.url }}" alt="{{ car }}" class="car-thumb"/>
+          {% else %}<div class="car-thumb-placeholder">🚗</div>{% endif %}
+        </td>
+        <td>
+          <div style="font-weight:500;color:var(--white);">{{ car.name }}</div>
+          <div style="font-size:0.72rem;color:var(--muted);">{{ car.brand }}</div>
+        </td>
+        <td>{{ car.year }}</td>
+        <td style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1rem;">{{ car.price|floatformat:0 }}</td>
+        <td>{{ car.km_run }} km</td>
+        <td>{{ car.fuel_type }}</td>
+        <td>
+          {% if car.is_sold %}
+            <span class="badge badge-sold">Sold</span>
+          {% else %}
+            <span class="badge badge-gold">Available</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if car.is_featured %}<span class="badge badge-gold">★ Featured</span>
+          {% else %}<span class="badge badge-muted">—</span>{% endif %}
+        </td>
+        <td>
+          <div class="action-btns">
+            <a href="{% url 'car_edit' car.pk %}" class="btn-sm btn-edit">Edit</a>
+            <a href="{% url 'car_delete' car.pk %}" class="btn-sm btn-del">Delete</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🚗</div>
+    <p style="margin-bottom:1.5rem;">No cars listed yet.</p>
+    <a href="{% url 'car_add' %}" class="btn-gold">+ Add Your First Car</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

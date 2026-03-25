@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — Fahad Auto{% endblock %}
+{% block extra_css %}
+<style>
+  .form-wrap { padding: 8rem 5% 4rem; max-width: 800px; }
+  .form-wrap h1 { font-family:'Cormorant Garamond',serif; font-size:2.2rem; color:var(--white); font-weight:300; margin-bottom:0.5rem; }
+  .form-wrap h1 em { font-style:italic; color:var(--gold); }
+  .divider { width:60px; height:1px; background:var(--gold); margin:1rem 0 2.5rem; }
+  .form-card { background:var(--charcoal); border:1px solid var(--steel); padding:2.5rem; }
+  .form-section-title { font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:1.2rem; padding-bottom:0.6rem; border-bottom:1px solid var(--steel); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-bottom:0; }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label { display:block; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--silver); margin-bottom:0.5rem; }
+  .form-group input[type=text], .form-group input[type=number], .form-group select, .form-group textarea { width:100%; background:var(--dark); border:1px solid var(--steel); color:var(--light); padding:0.75rem 1rem; font-family:'Outfit',sans-serif; font-size:0.85rem; outline:none; transition:border 0.3s; resize:vertical; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--gold); }
+  .form-group select option { background:var(--dark); }
+  .form-group input[type=file] { background:var(--dark); border:1px solid var(--steel); color:var(--silver); padding:0.75rem 1rem; width:100%; font-size:0.82rem; cursor:pointer; }
+  .checkbox-row { display:flex; gap:2rem; margin-bottom:1.5rem; }
+  .checkbox-label { display:flex; align-items:center; gap:0.7rem; cursor:pointer; font-size:0.82rem; color:var(--silver); }
+  .checkbox-label input { accent-color:var(--gold); width:16px; height:16px; cursor:pointer; }
+  .form-actions { display:flex; gap:1rem; margin-top:2rem; flex-wrap:wrap; }
+  .btn-gold { background:var(--gold); color:var(--black); padding:0.9rem 2.5rem; font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; border:none; cursor:pointer; text-decoration:none; transition:all 0.3s; }
+  .btn-gold:hover { background:var(--gold-light); }
+  .btn-outline { background:transparent; color:var(--silver); padding:0.9rem 2rem; font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; border:1px solid var(--steel); cursor:pointer; text-decoration:none; transition:all 0.3s; }
+  .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+  .current-img { margin-bottom:0.8rem; }
+  .current-img img { width:120px; height:80px; object-fit:cover; border:1px solid var(--steel); }
+  .errorlist { list-style:none; color:#ff6464; font-size:0.75rem; margin-top:0.3rem; }
+  @media(max-width:700px){ .form-row{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <a href="{% url 'admin_dashboard' %}" style="color:var(--gold);font-size:0.75rem;letter-spacing:0.15em;text-decoration:none;text-transform:uppercase;">← Back to Dashboard</a>
+  <h1 style="margin-top:1.5rem;"><em>{{ title }}</em></h1>
+  <div class="divider"></div>
+
+  <div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-section-title">Basic Information</div>
+      <div class="form-row">
+        <div class="form-group"><label>Brand *</label>{{ form.brand }}{% if form.brand.errors %}<ul class="errorlist">{% for e in form.brand.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
+        <div class="form-group"><label>Model Name *</label>{{ form.name }}{% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Year *</label>{{ form.year }}</div>
+        <div class="form-group"><label>Category</label>{{ form.category }}</div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1rem;">Specifications</div>
+      <div class="form-row">
+        <div class="form-group"><label>Fuel Type</label>{{ form.fuel_type }}</div>
+        <div class="form-group"><label>Transmission</label>{{ form.transmission }}</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>KM Run *</label>{{ form.km_run }}</div>
+        <div class="form-group"><label>Price (₹) *</label>{{ form.price }}</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Seats</label>{{ form.seats }}</div>
+        <div class="form-group"><label>Doors</label>{{ form.doors }}</div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:1rem;">Description & Image</div>
+      <div class="form-group"><label>Description</label>{{ form.description }}</div>
+      <div class="form-group">
+        <label>Car Photo</label>
+        {% if car and car.image %}
+        <div class="current-img"><img src="{{ car.image.url }}" alt="Current photo"/><p style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem;">Current image</p></div>
+        {% endif %}
+        {{ form.image }}
+      </div>
+
+      <div class="form-section-title" style="margin-top:1rem;">Listing Options</div>
+      <div class="checkbox-row">
+        <label class="checkbox-label">{{ form.is_featured }} <span>Featured on Homepage</span></label>
+        <label class="checkbox-label">{{ form.is_sold }} <span>Mark as Sold</span></label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-gold">Save Car</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

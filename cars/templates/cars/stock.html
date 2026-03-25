@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Our Stock — Fahad Auto{% endblock %}
+{% block extra_css %}
+<style>
+  .page-hero { padding: 10rem 5% 4rem; background: linear-gradient(to bottom, rgba(201,168,76,0.05), transparent); border-bottom: 1px solid rgba(201,168,76,0.1); }
+  .page-hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4rem); color: var(--white); font-weight: 300; }
+  .page-hero h1 em { font-style: italic; color: var(--gold); }
+  .filter-bar { background: var(--charcoal); border-bottom: 1px solid var(--steel); padding: 1.2rem 5%; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .filter-bar input, .filter-bar select { background: var(--dark); border: 1px solid var(--steel); color: var(--light); padding: 0.6rem 1rem; font-family: 'Outfit', sans-serif; font-size: 0.82rem; outline: none; transition: border 0.3s; min-width: 160px; }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--gold); }
+  .filter-bar select option { background: var(--dark); }
+  .filter-bar button { background: var(--gold); color: var(--black); border: none; padding: 0.65rem 1.8rem; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+  .filter-bar button:hover { background: var(--gold-light); }
+  .stock-section { padding: 3rem 5%; }
+  .stock-count { color: var(--silver); font-size: 0.82rem; margin-bottom: 2rem; }
+  .stock-count span { color: var(--gold); font-weight: 500; }
+  .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5px; }
+  .car-card { background: var(--charcoal); overflow: hidden; transition: transform 0.4s; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+  .car-card:hover { transform: translateY(-4px); }
+  .car-card:hover .car-img { transform: scale(1.05); }
+  .car-img-wrap { overflow: hidden; aspect-ratio: 16/10; position: relative; background: var(--dark); }
+  .car-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+  .car-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--dark), var(--mid)); font-size: 4rem; opacity: 0.25; }
+  .car-badge { position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--black); font-size: 0.62rem; letter-spacing: 0.2em; padding: 0.3rem 0.8rem; font-weight: 600; }
+  .car-body { padding: 1.5rem; }
+  .car-brand { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .car-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--white); margin-bottom: 1rem; }
+  .car-specs { display: flex; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .car-spec { font-size: 0.72rem; color: var(--silver); }
+  .car-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--steel); padding-top: 1.2rem; }
+  .car-price { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gold); font-weight: 600; }
+  .car-arrow { width: 36px; height: 36px; border: 1px solid var(--steel); display: flex; align-items: center; justify-content: center; color: var(--silver); transition: all 0.3s; }
+  .car-card:hover .car-arrow { border-color: var(--gold); color: var(--gold); }
+  .no-results { text-align: center; padding: 5rem; color: var(--muted); }
+  .no-results .icon { font-size: 4rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div style="font-size:0.7rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:0.8rem;">Our Collection</div>
+  <h1>Available <em>Stock</em></h1>
+  <p style="color:var(--silver);margin-top:0.8rem;font-size:0.9rem;">Browse {{ cars.count }} luxury pre-owned vehicles</p>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search by name or brand...">
+  <select name="brand">
+    <option value="">All Brands</option>
+    {% for b in brands %}<option value="{{ b }}" {% if request.GET.brand == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+  </select>
+  <select name="fuel">
+    <option value="">All Fuel Types</option>
+    <option value="Petrol" {% if request.GET.fuel == 'Petrol' %}selected{% endif %}>Petrol</option>
+    <option value="Diesel" {% if request.GET.fuel == 'Diesel' %}selected{% endif %}>Diesel</option>
+    <option value="Electric" {% if request.GET.fuel == 'Electric' %}selected{% endif %}>Electric</option>
+    <option value="Hybrid" {% if request.GET.fuel == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+  </select>
+  <select name="category">
+    <option value="">All Categories</option>
+    <option value="Sedan">Sedan</option><option value="SUV">SUV</option>
+    <option value="Sports">Sports Car</option><option value="Coupe">Coupe</option>
+    <option value="Convertible">Convertible</option>
+  </select>
+  <button type="submit">Filter</button>
+  <a href="{% url 'stock' %}" style="color:var(--silver);font-size:0.75rem;text-decoration:none;padding:0.5rem;">Clear</a>
+</form>
+
+<div class="stock-section">
+  <div class="stock-count">Showing <span>{{ cars.count }}</span> available cars</div>
+  {% if cars %}
+  <div class="cars-grid">
+    {% for car in cars %}
+    <a href="{% url 'car_detail' car.pk %}" class="car-card">
+      <div class="car-img-wrap">
+        {% if car.image %}<img src="{{ car.image.url }}" alt="{{ car }}" class="car-img"/>
+        {% else %}<div class="car-img-placeholder">🚗</div>{% endif %}
+        <div class="car-badge">{{ car.year }}</div>
+      </div>
+      <div class="car-body">
+        <div class="car-brand">{{ car.brand }}</div>
+        <div class="car-name">{{ car.name }}</div>
+        <div class="car-specs">
+          <div class="car-spec">⛽ {{ car.fuel_type }}</div>
+          <div class="car-spec">🛣️ {{ car.km_run }} km</div>
+          <div class="car-spec">⚙️ {{ car.transmission }}</div>
+          <div class="car-spec">👥 {{ car.seats }} seats</div>
+        </div>
+        <div class="car-footer">
+          <div class="car-price"><sub style="font-size:0.7rem;font-family:'Outfit',sans-serif;">₹</sub> {{ car.price|floatformat:0 }}</div>
+          <div class="car-arrow">→</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-results"><div class="icon">🔍</div><p>No cars found matching your filters.</p><a href="{% url 'stock' %}" style="color:var(--gold);">Clear filters</a></div>
+  {% endif %}
+</div>
+{% endblock %}

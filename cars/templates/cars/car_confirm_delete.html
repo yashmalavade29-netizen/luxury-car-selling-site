@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ car }} — Fahad Auto{% endblock %}
+{% block content %}
+<div style="padding:10rem 5%;max-width:500px;">
+  <h1 style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--white);margin-bottom:1rem;">Delete <em style="color:var(--gold);">{{ car }}</em>?</h1>
+  <p style="color:var(--silver);margin-bottom:2rem;font-size:0.9rem;">This action cannot be undone. The car listing will be permanently removed.</p>
+  <form method="post" style="display:flex;gap:1rem;">
+    {% csrf_token %}
+    <button type="submit" style="background:#ff4444;color:white;border:none;padding:0.9rem 2rem;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;cursor:pointer;">Yes, Delete</button>
+    <a href="{% url 'admin_dashboard' %}" style="background:transparent;color:var(--silver);padding:0.9rem 2rem;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;border:1px solid var(--steel);text-decoration:none;transition:all 0.3s;">Cancel</a>
+  </form>
+</div>
+{% endblock %}
